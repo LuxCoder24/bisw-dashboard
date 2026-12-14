@@ -65,7 +65,8 @@ export function startTransit(){
       const time=current.length?new Date(Math.min(...current.map(stop=>stop.updatedAt))).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}):'';
       const failed=data.stops.find(stop=>stop.ok!==true&&typeof stop.error==='string');
       const reason=failed?` · ${failed.error}${failed.upstreamStatus?` (HTTP ${failed.upstreamStatus})`:''}`:'';
-      status.textContent=current.length===BUS_STOPS.length?`WMATA estimates · updated ${time}`:current.length?`Some arrivals unavailable · ${time}`:`Live arrivals unavailable${reason}`;
+      const source=current.some(stop=>stop.source==='schedule')?'Timetable estimates · WMATA live times are down':'WMATA estimates';
+      status.textContent=current.length===BUS_STOPS.length?`${source} · updated ${time}`:current.length?`Some arrivals unavailable · ${time}`:`Live arrivals unavailable${reason}`;
     }catch(error){render();const reason=error?.name==='AbortError'?'Relay timed out':error instanceof TypeError?'Relay unreachable':error?.message;status.textContent=`Feed unavailable · retrying${reason?` · ${String(reason).slice(0,140)}`:''}`;}
     finally{clearTimeout(timer);busy=false;}
   }
