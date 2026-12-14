@@ -1,9 +1,10 @@
 import './community.js?v=20261103-2';
+import './maintenance.js?v=20261214-1';
 import { featuredEvent, isFeatured } from './event-feature.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getAuth, setPersistence, browserSessionPersistence, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
-import { esc, dcDate, dateLabel, timeLabel, upcoming, activeView, hasContent, isCurrent, contentOrder } from './helpers.js?v=20261020-2';
+import { esc, dcDate, dateLabel, timeLabel, upcoming, activeView, hasContent, isCurrent, contentOrder } from './helpers.js?v=20261214-1';
 import { attachImageEditor, imageMarkup } from './images.js';
 import { createEventCarousel } from './event-carousel.js';
 
@@ -21,7 +22,7 @@ export async function start(config) {
     const feedback=document.createElement('p');feedback.className='form-status';feedback.setAttribute('role','status');feedback.setAttribute('aria-live','polite');form.append(feedback);
     form.addEventListener('invalid',event=>{feedback.textContent=event.target.type==='date'?'Check the year in this date, or leave the date blank.':event.target.validationMessage;},true);
   }
-  let approved=false, editing={events:null,deadlines:null,notices:null}, stops=[], stopRole=null, auth=null;
+  let approved=false, owner=false, editing={events:null,deadlines:null,notices:null}, stops=[], stopRole=null, auth=null;
   const status=message=>{$('#status').textContent=message;};
   function connection(){
     $('#connection').textContent=!navigator.onLine?'Offline · information may be out of date':
@@ -95,6 +96,7 @@ export async function start(config) {
     const featurePicture=picture.querySelector('img');if(featurePicture)featurePicture.alt=feature.imageAlt||feature.title||'Featured event picture';
     picture.hidden=!markup;$('.feature-card').classList.toggle('has-image',!!markup);
     $('.feature-card').classList.toggle('image-only',!!markup&&!feature?.title&&!feature?.description);
+    if(window.BISWMaintenance.apply(state.display))return;
     $('#dashboard').hidden=view!=='dashboard';$('#special-view').hidden=view==='dashboard';
     if(view!=='dashboard'){
       const x=view==='event'?state.feature:state.alert;
@@ -112,7 +114,10 @@ export async function start(config) {
     renderCommunityLists();
     $('#event-count').textContent=`${state.events.length} events`;
     const view=activeView(state.display,state.feature,state.alert);
-    document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
+    // Maintenance mode is owner-only; other staff cannot switch it on or override it while it runs.
+    const locked=view==='maintenance'&&!owner;
+    document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.view===view));if(b.dataset.view==='maintenance')b.hidden=!owner;b.disabled=locked;});
+    $('#maintenance-help').hidden=!owner;$('#maintenance-locked').hidden=!locked;
   }
   // Community records use the existing staff-only public notice collection. A stable ID
   // prefix distinguishes them; their fields stay compatible with the live notice rules.
@@ -198,12 +203,14 @@ export async function start(config) {
     $('#reset-password').addEventListener('click',async()=>{if(!$('#email').value||!$('#email').checkValidity()){status('Enter your account email address first.');return;}$('#reset-password').disabled=true;try{await sendPasswordResetEmail(auth,$('#email').value.trim());status('If this account is registered, a password reset email will be sent.');}catch(e){status(message(e));}finally{$('#reset-password').disabled=false;}});
     $('#sign-out').addEventListener('click',()=>signOut(auth).catch(e=>status(message(e))));
     onAuthStateChanged(auth,user=>{
-      approved=false;endListeners();if(stopRole)stopRole();stopRole=null;
+      approved=false;owner=false;endListeners();if(stopRole)stopRole();stopRole=null;
       $('#editor').hidden=true;$('#login-preview').hidden=false;
       if(!user){$('#connection').textContent='Signed out';status('');return;}
       $('#connection').textContent='Checking staff access…';
       stopRole=onSnapshot(doc(db,'staff',user.uid),{includeMetadataChanges:true},snap=>{
         const allowed=!snap.metadata.fromCache&&snap.exists()&&snap.data().enabled===true;
+        // Only the staff record marked owner:true (set in the Firebase console) may use maintenance mode.
+        owner=allowed&&snap.data().owner===true;if(approved)renderLists();
         if(allowed&&!approved){approved=true;$('#login-preview').hidden=true;$('#editor').hidden=false;status('');beginListeners();}
         else if(!allowed){approved=false;endListeners();$('#editor').hidden=true;$('#login-preview').hidden=false;$('#connection').textContent='Staff access required';status(snap.metadata.fromCache?'Checking staff access…':'This account is not approved. Ask the project owner to enable staff access.');}
       },e=>{approved=false;endListeners();$('#editor').hidden=true;$('#login-preview').hidden=false;status(message(e));});
@@ -256,6 +263,8 @@ export async function start(config) {
       const view=button.dataset.view;
       if(view==='event'&&(!hasContent(state.feature)||!isCurrent(state.feature))){status('Save a featured event first. Leave its date blank, or use a current or future date.');return;}
       if(view==='alert'&&!hasContent(state.alert)){status('Save an announcement first.');return;}
+      if((view==='maintenance'||activeView(state.display,state.feature,state.alert)==='maintenance')&&!owner){status('Only the site owner can change the screen while maintenance mode is on.');return;}
+      if(view==='maintenance'&&!confirm('Show the under-maintenance page on every screen? The dashboard is hidden until you choose “Show everyday dashboard” or the time runs out.'))return;
       const expiresAt=view==='dashboard'?0:Date.now()+Number($('#takeover-hours').value)*3600000;
       await write(button,()=>setDoc(doc(db,'settings','display'),{view,expiresAt}),'Display view updated.');
     }));

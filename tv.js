@@ -103,6 +103,7 @@
     var view=state.display&&state.display.expiresAt>Date.now()?state.display.view:'dashboard';
     if(view==='event'&&!feature)view='dashboard';if(view==='alert'&&!content(state.alert))view='dashboard';
     var special=view==='event'?feature:state.alert;
+    if(window.BISWMaintenance&&window.BISWMaintenance.apply(state.display)){fitDisplay();return;}
     el('dashboard').hidden=view!=='dashboard';el('special-view').hidden=view==='dashboard';
     if(view!=='dashboard'){el('special-view').className=(view==='alert'?'alert-mode ':'')+(picture(special,'')?'has-image':'');el('special-view').innerHTML='<div class="special-text"><p class="eyebrow">'+(view==='alert'?'ANNOUNCEMENT':'FEATURED EVENT')+'</p><h1>'+esc(special.title)+'</h1><p class="special-copy">'+esc(special.description)+'</p><div class="special-meta">'+esc(view==='event'?summary(special):special.detail)+'</div></div>'+picture(special,'special-image');}
     fitDisplay();
