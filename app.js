@@ -120,6 +120,7 @@ export async function start(config) {
     const locked=view==='maintenance'&&!owner;
     document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.view===view));if(b.dataset.view==='maintenance'||b.dataset.view==='teaser')b.hidden=!owner;b.disabled=locked;});
     $('#teaser-release-field').hidden=!owner;fillTeaserRelease();
+    $('#nav-preview').hidden=!owner;
     $('#maintenance-help').hidden=!owner;$('#maintenance-locked').hidden=!locked;
   }
   // Community records use the existing staff-only public notice collection. A stable ID
