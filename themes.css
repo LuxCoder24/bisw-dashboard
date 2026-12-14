@@ -88,7 +88,7 @@ html.theme-christmas .display-shell .bus-direction-arrow { background:#9fd6a814;
 html.theme-christmas .display-shell .bus-location+.bus-location { border-color:#ffffff1c; }
 
 /* Full-screen takeovers */
-html.theme-christmas .display-shell #special-view:not(.alert-mode) { background:linear-gradient(125deg,#8c1c2b,#b3303f); color:#fff6e8; border-top-color:#e9c46a; }
-html.theme-christmas .display-shell #special-view:not(.alert-mode) .eyebrow { color:#f6d88a; }
+html.theme-christmas .display-shell #special-view:not(.alert-mode):not(.teaser-mode) { background:linear-gradient(125deg,#8c1c2b,#b3303f); color:#fff6e8; border-top-color:#e9c46a; }
+html.theme-christmas .display-shell #special-view:not(.alert-mode):not(.teaser-mode) .eyebrow { color:#f6d88a; }
 html.theme-christmas .display-shell .display-footer button,
 html.theme-christmas .display-shell .display-footer a { color:#dbe6d6; border-color:#ffffff22; }
