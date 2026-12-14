@@ -115,6 +115,7 @@ export async function start(config) {
     $('#event-count').textContent=`${state.events.length} events`;
     const view=activeView(state.display,state.feature,state.alert);
     // Maintenance mode is owner-only; other staff cannot switch it on or override it while it runs.
+    renderScreenNow(view);
     const locked=view==='maintenance'&&!owner;
     document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.view===view));if(b.dataset.view==='maintenance')b.hidden=!owner;b.disabled=locked;});
     $('#maintenance-help').hidden=!owner;$('#maintenance-locked').hidden=!locked;
@@ -180,6 +181,18 @@ export async function start(config) {
       }
     });
   }
+  // Top of Screen display: what every connected screen is showing right now, and until when.
+  function renderScreenNow(view){
+    const names={dashboard:'Everyday dashboard',event:'Featured event',alert:'Announcement',maintenance:'Under maintenance'};
+    const d=state.display,requested=d&&d.expiresAt>Date.now()?d.view:'dashboard';
+    const until=view!=='dashboard'?new Date(d.expiresAt).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+    $('#screen-now').dataset.mode=view;
+    $('#screen-now-mode').textContent=names[view]||view;
+    $('#screen-now-detail').textContent=view!=='dashboard'
+      ?`Until ${until} (Washington, DC time). Then screens return to the everyday dashboard.`
+      :requested!=='dashboard'?`${names[requested]||requested} was chosen, but there is nothing saved to show, so screens show the everyday dashboard.`
+      :'No takeover is running.';
+  }
   function fillSettings(key){
     if(!['feature','alert'].includes(key)||!state[key])return;
     const form=$(`#${key}-form`);
@@ -198,6 +211,7 @@ export async function start(config) {
   }else{
     setupCommunityEditor();
     auth=getAuth(app);await setPersistence(auth,browserSessionPersistence);
+    setInterval(()=>{if(approved)renderLists();},30000); // keep the On screen now expiry current
     $('#sign-in').disabled=false;$('#reset-password').disabled=false;
     $('#login-form').addEventListener('submit',async e=>{e.preventDefault();const button=$('#sign-in');button.disabled=true;status('Signing in…');try{await signInWithEmailAndPassword(auth,$('#email').value.trim(),$('#password').value);$('#password').value='';}catch(error){status(message(error));}finally{button.disabled=false;}});
     $('#reset-password').addEventListener('click',async()=>{if(!$('#email').value||!$('#email').checkValidity()){status('Enter your account email address first.');return;}$('#reset-password').disabled=true;try{await sendPasswordResetEmail(auth,$('#email').value.trim());status('If this account is registered, a password reset email will be sent.');}catch(e){status(message(e));}finally{$('#reset-password').disabled=false;}});
