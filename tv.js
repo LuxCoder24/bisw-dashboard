@@ -3,7 +3,7 @@
   'use strict';
   var root = 'https://firestore.googleapis.com/v1/projects/bisw-ib-dashboard/databases/(default)/documents/';
   var state = {events:[],deadlines:[],notices:[],feature:null,alert:null,display:null};
-  var slide = 0, pages = [], health = {}, busy = false, transit = null;
+  var slide = 0, pages = [], health = {}, busy = false, transit = null, transitProblem = '';
   function el(id) { return document.getElementById(id); }
   function esc(value) { return String(value == null ? '' : value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function text(id,value) { if(el(id)) el(id).textContent = value || ''; }
@@ -25,7 +25,7 @@
     var xhr = new XMLHttpRequest(), finished = false;
     function finish(error,data) { if(finished)return;finished=true;done(error,data); }
     xhr.open('GET',url,true);xhr.timeout=15000;
-    xhr.onload=function(){if(xhr.status===404){finish(null,null);return;}if(xhr.status<200||xhr.status>=300){finish(new Error('HTTP '+xhr.status));return;}try{finish(null,JSON.parse(xhr.responseText));}catch(e){finish(e);}};
+    xhr.onload=function(){if(xhr.status===404){finish(null,null);return;}if(xhr.status<200||xhr.status>=300){var body=null;try{body=JSON.parse(xhr.responseText);}catch(e){}finish(new Error('HTTP '+xhr.status),body);return;}try{finish(null,JSON.parse(xhr.responseText));}catch(e){finish(e);}};
     xhr.onerror=xhr.ontimeout=function(){finish(new Error('Connection unavailable'));};
     try{xhr.send();}catch(e){finish(e);}
   }
@@ -198,9 +198,16 @@ var symbols = {
       if(fresh)live++;var groups=[],byKey={};if(fresh)(stop.predictions||[]).slice().sort(function(a,b){return a.minutes-b.minutes;}).forEach(function(p){if(typeof p.route!=='string'||typeof p.minutes!=='number'||p.minutes<0||p.minutes%1)return;var key=p.route+'|'+p.destination,g=byKey[key];if(!g){g={route:p.route,destination:p.destination,times:[]};byKey[key]=g;groups.push(g);}if(g.times.length<2)g.times.push(p.minutes);});
       return '<div class="bus-direction"><h4>'+(direction?'↓ Southbound':'↑ Northbound')+'</h4>'+(groups.slice(0,2).map(function(g){return '<div class="bus-route"><strong class="bus-route-label">'+esc(g.route)+'</strong><span class="bus-destination">'+esc(g.destination)+'</span><p>'+g.times.map(function(t){return '<span>'+(t===0?'Due':t+'<small> min</small>')+'</span>';}).join('')+'</p></div>';}).join('')||'<p class="bus-empty">'+(fresh?'No live arrivals listed.':'Live arrivals unavailable.')+'</p>')+'</div>';
     }).join('')+'</div></section>';}).join('');
-    text('bus-live',live===4?'Live':live?'Live · partial':'Unavailable');el('bus-live').setAttribute('data-live',String(live>0));text('bus-status',live?'WMATA estimates':'Feed unavailable · retrying');fitDisplay();
+    text('bus-live',live===4?'Live':live?'Live · partial':'Unavailable');el('bus-live').setAttribute('data-live',String(live>0));text('bus-status',live?'WMATA estimates':'Feed unavailable · retrying'+(transitProblem?' · '+transitProblem:''));fitDisplay();
   }
-  function buses() {request('https://bisw-bus-arrivals.nathan-d-berndt.workers.dev/arrivals',function(error,data){if(!error)transit=data;paintTransit();});}
+  function feedProblem(error,data){
+    // Show the relay's own explanation (e.g. a rejected WMATA key) so the TV says why arrivals are missing.
+    var reason=data&&typeof data.error==='string'?data.error:'';
+    if(!reason&&data&&data.stops)data.stops.forEach(function(s){if(!reason&&s&&!s.ok&&typeof s.error==='string')reason=s.error+(s.upstreamStatus?' (HTTP '+s.upstreamStatus+')':'');});
+    if(!reason&&error)reason=error.message==='Connection unavailable'?'Relay unreachable':error.message;
+    return String(reason).slice(0,140);
+  }
+  function buses() {request('https://bisw-bus-arrivals.nathan-d-berndt.workers.dev/arrivals',function(error,data){if(!error)transit=data;transitProblem=feedProblem(error,data);paintTransit();});}
   el('fullscreen').onclick=function(){var d=document.documentElement,fn=d.requestFullscreen||d.webkitRequestFullscreen;if(fn)try{fn.call(d);}catch(e){text('status','Use your TV browser’s full-screen option.');}};
   clock();render();paintTransit();refresh();weather();buses();
   setInterval(clock,1000);setInterval(function(){slide++;paintEvents();render();},12000);

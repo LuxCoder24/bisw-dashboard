@@ -56,14 +56,17 @@ export function startTransit(){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
     try{
       const response=await fetch(endpoint.href,{signal:controller.signal,cache:'no-store',credentials:'omit'});
-      if(!response.ok)throw new Error('Feed unavailable');
-      const data=await response.json();
+      const data=await response.json().catch(()=>null);
+      if(!response.ok)throw new Error(typeof data?.error==='string'?data.error:`Relay returned HTTP ${response.status}`);
+      if(!data)throw new Error('Relay sent an unreadable response');
       if(!Array.isArray(data.stops))throw new Error('Invalid feed');
       lastData=data;render();
       const current=data.stops.filter(stop=>stop.ok===true&&Number.isFinite(stop.updatedAt)&&Date.now()-stop.updatedAt<=MAX_AGE);
       const time=current.length?new Date(Math.min(...current.map(stop=>stop.updatedAt))).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}):'';
-      status.textContent=current.length===BUS_STOPS.length?`WMATA estimates · updated ${time}`:current.length?`Some arrivals unavailable · ${time}`:'Live arrivals unavailable';
-    }catch{render();status.textContent='Feed unavailable · retrying';}
+      const failed=data.stops.find(stop=>stop.ok!==true&&typeof stop.error==='string');
+      const reason=failed?` · ${failed.error}${failed.upstreamStatus?` (HTTP ${failed.upstreamStatus})`:''}`:'';
+      status.textContent=current.length===BUS_STOPS.length?`WMATA estimates · updated ${time}`:current.length?`Some arrivals unavailable · ${time}`:`Live arrivals unavailable${reason}`;
+    }catch(error){render();const reason=error?.name==='AbortError'?'Relay timed out':error instanceof TypeError?'Relay unreachable':error?.message;status.textContent=`Feed unavailable · retrying${reason?` · ${String(reason).slice(0,140)}`:''}`;}
     finally{clearTimeout(timer);busy=false;}
   }
   render();liveBadge('Connecting');status.textContent='Connecting…';update();
