@@ -206,11 +206,10 @@ No existing demo local-storage data is imported automatically. Enter actual scho
 
 JavaScript syntax, date handling, ordering, expiry, escaping, and unconfigured-page behavior can be checked locally. Actual Firebase sign-in, server-enforced rules, and cross-device updates require your project and accounts. They have **not** been verified against your Firebase project yet. A Java runtime was unavailable here, so the rules have not been run in the Firestore emulator; use the included Rules Playground checks and live smoke test after publishing them.
 
-## Holiday theme and maintenance page
+## Holiday theme
 
-`display-config.js` controls two switches for every screen (desktop and TV). Edit it on GitHub and commit; screens pick it up on their next reload.
+`display-config.js` sets the theme for every screen (desktop and TV). Edit it on GitHub and commit; screens pick it up on their next reload.
 
 - `theme: 'christmas'` shows the red and green holiday design. Set it to `'default'` for the usual BISW blue.
-- `maintenance: true` replaces the dashboard with an "Under maintenance" page. The date and clock stay visible. Change the wording with `maintenanceTitle` and `maintenanceMessage`.
 
-To preview without changing anything for everyone, add `?theme=christmas`, `?theme=default` or `?maintenance=1` to the page address, for example `tv.html?maintenance=1`.
+To preview without changing anything for everyone, add `?theme=christmas` or `?theme=default` to the page address, for example `tv.html?theme=christmas`.
