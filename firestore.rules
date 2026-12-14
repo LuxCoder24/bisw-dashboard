@@ -49,6 +49,14 @@ service cloud.firestore {
         && d.view in ['dashboard','event','alert','maintenance']
         && d.expiresAt is int && d.expiresAt >= 0;
     }
+    // Maintenance mode belongs to the site owner: the staff record with owner == true,
+    // which only the project owner can set in the Firebase console.
+    function owner() {
+      return staff() && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.get('owner', false) == true;
+    }
+    function maintenanceOn(d) {
+      return d.get('view', '') == 'maintenance' && d.get('expiresAt', 0) > request.time.toMillis();
+    }
     // A user may check their own approval; nobody may approve themselves.
     // Project owners manage these documents directly in the Firebase console.
     match /staff/{uid} {
@@ -73,12 +81,20 @@ service cloud.firestore {
     }
     match /settings/{id} {
       allow read: if id in ['feature','alert','display'];
-      allow create, update: if staff() && (
+      allow create: if staff() && (
         (id == 'feature' && featureValid(request.resource.data)) ||
         (id == 'alert' && alertValid(request.resource.data)) ||
-        (id == 'display' && displayValid(request.resource.data))
+        (id == 'display' && displayValid(request.resource.data)
+          && (owner() || request.resource.data.view != 'maintenance'))
       );
-      allow delete: if staff() && id in ['feature','alert','display'];
+      allow update: if staff() && (
+        (id == 'feature' && featureValid(request.resource.data)) ||
+        (id == 'alert' && alertValid(request.resource.data)) ||
+        (id == 'display' && displayValid(request.resource.data) && (owner() ||
+          (request.resource.data.view != 'maintenance' && !maintenanceOn(resource.data))))
+      );
+      allow delete: if staff() && id in ['feature','alert','display']
+        && (id != 'display' || owner() || !maintenanceOn(resource.data));
     }
     match /{document=**} {
       allow read, write: if false;

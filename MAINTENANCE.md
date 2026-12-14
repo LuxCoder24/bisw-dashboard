@@ -4,6 +4,13 @@ The dashboard (index.html) and the TV display (tv.html) can show a full-screen
 "We'll be back soon" page while you work on the site. Staff sign-in keeps working,
 so you can always switch it off again.
 
+## Who can use it
+
+Only the site owner. In Firebase Console → Firestore → `staff` → your own document
+(the one named with your account's UID), add a field `owner` of type **boolean** set to
+`true`. Other staff never see the button, and the Firestore rules refuse their attempts
+to switch maintenance on, or to change the screen while maintenance is running.
+
 ## Show it on every screen
 
 1. Sign in at admin.html and open **Screen display**.
