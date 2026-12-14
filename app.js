@@ -1,10 +1,11 @@
 import './community.js?v=20261103-2';
 import './maintenance.js?v=20261214-1';
+import './teaser.js?v=20261214-1';
 import { featuredEvent, isFeatured } from './event-feature.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getAuth, setPersistence, browserSessionPersistence, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
-import { esc, dcDate, dateLabel, timeLabel, upcoming, activeView, hasContent, isCurrent, contentOrder } from './helpers.js?v=20261214-1';
+import { esc, dcDate, dateLabel, timeLabel, upcoming, activeView, hasContent, isCurrent, contentOrder } from './helpers.js?v=20261214-2';
 import { attachImageEditor, imageMarkup } from './images.js';
 import { createEventCarousel } from './event-carousel.js';
 
@@ -96,7 +97,7 @@ export async function start(config) {
     const featurePicture=picture.querySelector('img');if(featurePicture)featurePicture.alt=feature.imageAlt||feature.title||'Featured event picture';
     picture.hidden=!markup;$('.feature-card').classList.toggle('has-image',!!markup);
     $('.feature-card').classList.toggle('image-only',!!markup&&!feature?.title&&!feature?.description);
-    if(window.BISWMaintenance.apply(state.display))return;
+    if(window.BISWMaintenance.apply(state.display)||window.BISWTeaser.apply(state.display))return;
     $('#dashboard').hidden=view!=='dashboard';$('#special-view').hidden=view==='dashboard';
     if(view!=='dashboard'){
       const x=view==='event'?state.feature:state.alert;
@@ -117,7 +118,7 @@ export async function start(config) {
     // Maintenance mode is owner-only; other staff cannot switch it on or override it while it runs.
     renderScreenNow(view);
     const locked=view==='maintenance'&&!owner;
-    document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.view===view));if(b.dataset.view==='maintenance')b.hidden=!owner;b.disabled=locked;});
+    document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.view===view));if(b.dataset.view==='maintenance'||b.dataset.view==='teaser')b.hidden=!owner;b.disabled=locked;});
     $('#maintenance-help').hidden=!owner;$('#maintenance-locked').hidden=!locked;
   }
   // Community records use the existing staff-only public notice collection. A stable ID
@@ -183,7 +184,7 @@ export async function start(config) {
   }
   // Top of Screen display: what every connected screen is showing right now, and until when.
   function renderScreenNow(view){
-    const names={dashboard:'Everyday dashboard',event:'Featured event',alert:'Announcement',maintenance:'Under maintenance'};
+    const names={dashboard:'Everyday dashboard',event:'Featured event',alert:'Announcement',maintenance:'Under maintenance',teaser:'Winter teaser'};
     const d=state.display,requested=d&&d.expiresAt>Date.now()?d.view:'dashboard';
     const until=view!=='dashboard'?new Date(d.expiresAt).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
     $('#screen-now').dataset.mode=view;
@@ -278,6 +279,8 @@ export async function start(config) {
       if(view==='event'&&(!hasContent(state.feature)||!isCurrent(state.feature))){status('Save a featured event first. Leave its date blank, or use a current or future date.');return;}
       if(view==='alert'&&!hasContent(state.alert)){status('Save an announcement first.');return;}
       if((view==='maintenance'||activeView(state.display,state.feature,state.alert)==='maintenance')&&!owner){status('Only the site owner can change the screen while maintenance mode is on.');return;}
+      if(view==='teaser'&&!owner){status('Only the site owner can show the winter teaser.');return;}
+      if(view==='teaser'&&!confirm('Show the winter teaser on every screen? Its countdown runs until the time you picked above, then screens return to the everyday dashboard.'))return;
       if(view==='maintenance'&&!confirm('Show the under-maintenance page on every screen? The dashboard is hidden until you choose “Show everyday dashboard” or the time runs out.'))return;
       const expiresAt=view==='dashboard'?0:Date.now()+Number($('#takeover-hours').value)*3600000;
       await write(button,()=>setDoc(doc(db,'settings','display'),{view,expiresAt}),'Display view updated.');

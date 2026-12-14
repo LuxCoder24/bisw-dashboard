@@ -1,0 +1,18 @@
+/* Winter teaser takeover, shared by index.html and tv.html. */
+#special-view.teaser-mode{position:relative;overflow:hidden;align-items:center;text-align:center;color:#f4f7fa;border:0;
+  background:radial-gradient(ellipse at 50% 115%,#2f7fae 0%,#0c4a74 38%,#06233f 100%)}
+#special-view.teaser-mode .teaser-card{position:relative;z-index:1;max-width:60rem;margin:auto}
+#special-view.teaser-mode .eyebrow{color:#bfe9ff;font-size:1rem;letter-spacing:.3rem}
+#special-view.teaser-mode h1{max-width:none;font-size:clamp(3rem,5.6vw,7.5rem);font-weight:600;letter-spacing:-.06em;margin:.6rem 0 0;text-shadow:0 .2rem 2rem #00000055}
+#special-view.teaser-mode .special-copy{margin:1.4rem auto 2.2rem;color:#d7ecf7}
+#special-view.teaser-mode .teaser-label{font-size:.9rem;letter-spacing:.25rem;text-transform:uppercase;color:#bfe9ff;margin-bottom:.8rem}
+#special-view.teaser-mode .teaser-countdown{display:flex;justify-content:center;gap:1.1rem}
+#special-view.teaser-mode .teaser-unit{min-width:7rem;padding:1rem .8rem;border:1px solid #ffffff33;border-radius:.8rem;background:#ffffff14}
+#special-view.teaser-mode .teaser-unit strong{display:block;font-size:3.4rem;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+#special-view.teaser-mode .teaser-unit span{display:block;margin-top:.45rem;font-size:.75rem;letter-spacing:.15rem;text-transform:uppercase;color:#bfe9ff}
+#special-view.teaser-mode .teaser-now{font-size:2rem;color:#fff}
+.teaser-snow{position:absolute;inset:0;pointer-events:none}
+.teaser-flake{position:absolute;top:-2rem;color:#ffffffcc;animation-name:teaser-fall;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes teaser-fall{from{transform:translate3d(0,-2rem,0)}to{transform:translate3d(2rem,110vh,0)}}
+@media(prefers-reduced-motion:reduce){.teaser-flake{animation:none;display:none}}
+@media(max-width:650px){#special-view.teaser-mode .teaser-countdown{gap:.5rem}#special-view.teaser-mode .teaser-unit{min-width:4.2rem;padding:.6rem .3rem}#special-view.teaser-mode .teaser-unit strong{font-size:2rem}}

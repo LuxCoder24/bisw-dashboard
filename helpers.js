@@ -14,6 +14,7 @@ export const upcoming = (items, today = dcDate()) => items.filter(x=>hasContent(
 export function activeView(display, feature, alert, now = Date.now()) {
   if (!display || display.expiresAt <= now) return 'dashboard';
   if (display.view==='maintenance') return 'maintenance';
+  if (display.view==='teaser') return 'teaser';
   if (display.view==='event' && hasContent(feature) && isCurrent(feature,dcDate(new Date(now)))) return 'event';
   if (display.view==='alert' && hasContent(alert)) return 'alert';
   return 'dashboard';
