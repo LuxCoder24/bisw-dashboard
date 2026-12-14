@@ -1,0 +1,109 @@
+/* Display themes and the maintenance page, switched by display-config.js through display-mode.js.
+   Shared by index.html and tv.html. Selectors start at html so they win over display.css and tv.css.
+   Plain colors and backgrounds only, so older TV browsers render it without extra work. */
+
+/* ---------- Maintenance page ---------- */
+#maintenance-view { display:none; }
+html.maintenance-mode #dashboard,
+html.maintenance-mode #special-view { display:none!important; }
+html.maintenance-mode #maintenance-view { display:flex; flex:1; align-items:center; justify-content:center; min-height:75vh; margin:.5rem 0; }
+#maintenance-view .maintenance-card { width:100%; max-width:56rem; padding:3.2rem 3.5rem; text-align:center; border:1px solid #ffffff18; border-radius:1.2rem; background:#0b405f; color:#f4f7fa; }
+#maintenance-view .maintenance-symbol { display:block; width:5rem; height:5rem; margin:0 auto 1.4rem; color:#4dc3cf; }
+#maintenance-view .eyebrow { font-size:.85rem; letter-spacing:.14em; color:#4dc3cf; margin-bottom:.8rem; }
+#maintenance-view h1 { font-size:4.2rem; line-height:1.05; letter-spacing:-.04em; font-weight:650; margin:0; }
+#maintenance-view .maintenance-copy { font-size:1.6rem; line-height:1.45; color:#c0d8e3; margin:1.3rem auto 0; max-width:40rem; }
+
+/* ---------- Christmas: evergreen, cranberry and gold ---------- */
+html.theme-christmas body,
+html.theme-christmas .display-shell { background:#0e2a1d; color:#fbf5ea; }
+html.theme-christmas .display-shell { background:radial-gradient(ellipse at 75% 0%,#e9c46a14,transparent 55%),#0e2a1d; --panel:#16392a; --line:#ffffff1c; --muted:#cbd9c6; --accent:#e9c46a; --mint:#9fd6a8; }
+
+/* String of lights under the date and clock. */
+html.theme-christmas .display-shell .display-timebar { position:relative; }
+html.theme-christmas .display-shell .display-timebar:after {
+  content:""; position:absolute; left:0; right:0; bottom:-.35rem; height:1.2rem; pointer-events:none;
+  background:
+    radial-gradient(circle,#ff7a7e 0,#e63946 .24rem,transparent .32rem) 0 0/7.5rem 1.2rem repeat-x,
+    radial-gradient(circle,#fff0b8 0,#e9c46a .24rem,transparent .32rem) 2.5rem 0/7.5rem 1.2rem repeat-x,
+    radial-gradient(circle,#c9f5d1 0,#4caf6a .24rem,transparent .32rem) 5rem 0/7.5rem 1.2rem repeat-x,
+    linear-gradient(#ffffff26,#ffffff26) 0 .25rem/100% 1px no-repeat;
+}
+html.theme-christmas .display-shell .display-timebar .header-date,
+html.theme-christmas .display-shell .display-timebar #clock { color:#fbf5ea; }
+
+/* Panels */
+html.theme-christmas .display-shell .panel { background:#16392a; border-color:#ffffff1c; }
+html.theme-christmas .display-shell .agenda { background:linear-gradient(145deg,#1b4633,#123224); }
+html.theme-christmas .display-shell .weather { background:linear-gradient(160deg,#1b4633,#123224); }
+html.theme-christmas .display-shell .empty-state,
+html.theme-christmas .display-shell .event-location,
+html.theme-christmas .display-shell .event-position,
+html.theme-christmas .display-shell .weather-main>div span,
+html.theme-christmas .display-shell .weather-summary,
+html.theme-christmas .display-shell .weather-range>p,
+html.theme-christmas .display-shell .weather-range dt,
+html.theme-christmas .display-shell .weather-days-heading,
+html.theme-christmas .display-shell .weather-day-low,
+html.theme-christmas .display-shell .weather-bottom,
+html.theme-christmas .display-shell .weather-days-unavailable,
+html.theme-christmas .display-shell .bus-direction h4,
+html.theme-christmas .display-shell .bus-status,
+html.theme-christmas .display-shell .display-footer { color:#cbd9c6; }
+html.theme-christmas .display-shell .event-meta { color:#e9c46a; }
+html.theme-christmas .display-shell .small-tag { color:#9fd6a8; }
+html.theme-christmas .display-shell .event-image { background:#0e2a1d; }
+
+/* Featured event: a cranberry card with cream text and a gold label. */
+html.theme-christmas .display-shell .feature-card { background:linear-gradient(125deg,#8c1c2b 0%,#a9283a 55%,#c13a4a 100%); border-color:#f3b8a855; color:#fff6e8; }
+html.theme-christmas .display-shell .feature-card:before { border-color:#fff6e812; box-shadow:0 0 0 2.2rem #fff6e806,0 0 0 4.4rem #fff6e805,0 0 0 6.6rem #fff6e804; }
+html.theme-christmas .display-shell .feature-top .tag { color:#f6d88a; }
+html.theme-christmas .display-shell .feature-top .outline-label { color:#f8d9cf; }
+html.theme-christmas .display-shell .feature-content h2 { color:#fff6e8; }
+html.theme-christmas .display-shell .feature-content>p { color:#fbe3dc; }
+html.theme-christmas .display-shell .feature-card .feature-bottom { border-color:#fff6e833; }
+html.theme-christmas .display-shell .feature-card .feature-bottom span { color:#fbe3dc; }
+html.theme-christmas .display-shell .feature-card .feature-bottom strong { color:#fff6e8; }
+html.theme-christmas .display-shell .feature-image { background:#5e111c40; }
+
+/* Weather */
+html.theme-christmas .display-shell .weather-symbol { color:#9fd6a8; filter:none; }
+html.theme-christmas .display-shell .weather-symbol path[fill] { fill:#173b2b; }
+html.theme-christmas .display-shell .weather-symbol[data-weather=sun] { color:#f5ce70; }
+html.theme-christmas .display-shell .weather-day-condition { color:#9fd6a8; }
+html.theme-christmas .display-shell .weather-overview .weather-range,
+html.theme-christmas .display-shell .weather-days { border-color:#ffffff1c; }
+
+/* Deadlines and community */
+html.theme-christmas .display-shell .support-strip>.deadlines,
+html.theme-christmas .display-shell #dashboard>.deadlines { background:#0a2216; border-color:#ffffff1c; }
+html.theme-christmas .display-shell .support-strip>.deadlines .section-heading h2,
+html.theme-christmas .display-shell .community-heading h2,
+html.theme-christmas .display-shell #community-position { color:#cbd9c6; }
+html.theme-christmas .display-shell .deadline-row .date-block,
+html.theme-christmas .display-shell .date-block { background:#e9c46a1c; color:#e9c46a; }
+html.theme-christmas .display-shell .deadline-row .date-block strong,
+html.theme-christmas .display-shell .date-block strong { color:#e9c46a; }
+html.theme-christmas .display-shell .support-strip>.community-board { background:linear-gradient(115deg,#1d4a35,#173d2c); border-color:#e9c46a55; }
+html.theme-christmas .display-shell .community-symbol,
+html.theme-christmas .display-shell .community-label { color:#9fd6a8; }
+html.theme-christmas .display-shell [data-community-kind=birthday] .community-symbol,
+html.theme-christmas .display-shell [data-community-kind=birthday] .community-label { color:#f6d88a; }
+html.theme-christmas .display-shell .community-detail { color:#dbe6d6; }
+html.theme-christmas .display-shell .notice p { color:#cbd9c6; }
+
+/* Buses keep the red Metrobus route badges, on evergreen. */
+html.theme-christmas .display-shell #dashboard>.buses { background:linear-gradient(115deg,#0f2e20,#143728); }
+html.theme-christmas .display-shell .bus-location h3 .bus-street { color:#bccdb8; }
+html.theme-christmas .display-shell .bus-heading .bus-live { border-color:#9fd6a840; background:#9fd6a80d; color:#dbe6d6; }
+html.theme-christmas .display-shell .bus-direction-arrow { background:#9fd6a814; }
+html.theme-christmas .display-shell .bus-location+.bus-location { border-color:#ffffff1c; }
+
+/* Full-screen takeovers and the maintenance page */
+html.theme-christmas .display-shell #special-view:not(.alert-mode) { background:linear-gradient(125deg,#8c1c2b,#b3303f); color:#fff6e8; border-top-color:#e9c46a; }
+html.theme-christmas .display-shell #special-view:not(.alert-mode) .eyebrow { color:#f6d88a; }
+html.theme-christmas #maintenance-view .maintenance-card { background:#16392a; border-color:#e9c46a55; }
+html.theme-christmas #maintenance-view .maintenance-symbol,
+html.theme-christmas #maintenance-view .eyebrow { color:#e9c46a; }
+html.theme-christmas #maintenance-view .maintenance-copy { color:#cbd9c6; }
+html.theme-christmas .display-shell .display-footer button,
+html.theme-christmas .display-shell .display-footer a { color:#dbe6d6; border-color:#ffffff22; }
