@@ -100,11 +100,13 @@
     window.BISWCommunity.update(state.notices,today(),fitDisplay);
     var notices=upcoming(state.notices.filter(function(item){return !window.BISWCommunity.kind(item);}));el('notice-board').hidden=!notices.length;
     el('notices').innerHTML=notices.map(function(item){return '<article class="notice">'+picture(item,'notice-image')+'<h3>'+esc(item.title)+'</h3><p>'+esc(item.description)+'</p></article>';}).join('');
-    var view=state.display&&state.display.expiresAt>Date.now()?state.display.view:'dashboard';
+    // The staff Preview tab (?preview=1) always shows the everyday board, whatever the screens are showing.
+    var display=window.BISWPreview?null:state.display;
+    var view=display&&display.expiresAt>Date.now()?display.view:'dashboard';
     if(view==='event'&&!feature)view='dashboard';if(view==='alert'&&!content(state.alert))view='dashboard';
     var special=view==='event'?feature:state.alert;
-    if(window.BISWMaintenance&&window.BISWMaintenance.apply(state.display)){fitDisplay();return;}
-    if(window.BISWTeaser&&window.BISWTeaser.apply(state.display)){fitDisplay();return;}
+    if(window.BISWMaintenance&&window.BISWMaintenance.apply(display)){fitDisplay();return;}
+    if(window.BISWTeaser&&window.BISWTeaser.apply(display)){fitDisplay();return;}
     el('dashboard').hidden=view!=='dashboard';el('special-view').hidden=view==='dashboard';
     if(view!=='dashboard'){el('special-view').className=(view==='alert'?'alert-mode ':'')+(picture(special,'')?'has-image':'');el('special-view').innerHTML='<div class="special-text"><p class="eyebrow">'+(view==='alert'?'ANNOUNCEMENT':'FEATURED EVENT')+'</p><h1>'+esc(special.title)+'</h1><p class="special-copy">'+esc(special.description)+'</p><div class="special-meta">'+esc(view==='event'?summary(special):special.detail)+'</div></div>'+picture(special,'special-image');}
     fitDisplay();

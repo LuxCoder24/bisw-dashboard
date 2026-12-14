@@ -18,45 +18,45 @@ html.theme-christmas .display-shell .display-timebar:after {
     linear-gradient(#ffffff26,#ffffff26) 0 .25rem/100% 1px no-repeat;
 }
 /* The real reveal: the lights glow and twinkle, which the teaser screen never shows. */
-html.theme-christmas .display-shell .display-timebar:before,
-html.theme-christmas .display-shell .display-timebar .header-date:after {
+html.christmas-extras .display-shell .display-timebar:before,
+html.christmas-extras .display-shell .display-timebar .header-date:after {
   content:""; position:absolute; left:0; right:0; bottom:-.95rem; height:2.4rem; pointer-events:none; opacity:.25;
   -webkit-animation:holiday-twinkle 2.6s ease-in-out infinite alternate; animation:holiday-twinkle 2.6s ease-in-out infinite alternate;
 }
-html.theme-christmas .display-shell .display-timebar:before {
+html.christmas-extras .display-shell .display-timebar:before {
   background:
     radial-gradient(circle,#ff5a5f99 0,#e6394633 .5rem,transparent 1rem) 0 0/7.5rem 2.4rem repeat-x,
     radial-gradient(circle,#ffe39a99 0,#e9c46a33 .5rem,transparent 1rem) 2.5rem 0/7.5rem 2.4rem repeat-x;
 }
-html.theme-christmas .display-shell .display-timebar .header-date:after {
+html.christmas-extras .display-shell .display-timebar .header-date:after {
   background:radial-gradient(circle,#b9f0c399 0,#4caf6a33 .5rem,transparent 1rem) 5rem 0/7.5rem 2.4rem repeat-x;
   -webkit-animation-delay:-1.3s; animation-delay:-1.3s;
 }
 @-webkit-keyframes holiday-twinkle { from { opacity:.15; } to { opacity:1; } }
 @keyframes holiday-twinkle { from { opacity:.15; } to { opacity:1; } }
 /* Keep the reveal for the real board: no twinkle or greeting behind the teaser or maintenance screens. */
-html.theme-christmas.teaser-on .display-shell .display-timebar:before,
-html.theme-christmas.teaser-on .display-shell .display-timebar .header-date:after,
-html.theme-christmas.maintenance-on .display-shell .display-timebar:before,
-html.theme-christmas.maintenance-on .display-shell .display-timebar .header-date:after { display:none; }
+html.christmas-extras.teaser-on .display-shell .display-timebar:before,
+html.christmas-extras.teaser-on .display-shell .display-timebar .header-date:after,
+html.christmas-extras.maintenance-on .display-shell .display-timebar:before,
+html.christmas-extras.maintenance-on .display-shell .display-timebar .header-date:after { display:none; }
 html.teaser-on #holiday-greeting, html.maintenance-on #holiday-greeting { visibility:hidden; }
 @media (prefers-reduced-motion:reduce) {
-  html.theme-christmas .display-shell .display-timebar:before,
-  html.theme-christmas .display-shell .display-timebar .header-date:after { -webkit-animation:none; animation:none; opacity:.6; }
+  html.christmas-extras .display-shell .display-timebar:before,
+  html.christmas-extras .display-shell .display-timebar .header-date:after { -webkit-animation:none; animation:none; opacity:.6; }
 }
 /* Greeting and countdown between the date and the clock. */
 #holiday-greeting { display:none; }
-html.theme-christmas #holiday-greeting { display:flex; align-items:center; color:#f6d88a; font-size:.62em; font-weight:600; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; }
-html.theme-christmas #holiday-greeting svg { width:1.15em; height:1.15em; margin-right:.55em; color:#f6d88a; }
+html.christmas-extras #holiday-greeting { display:flex; align-items:center; color:#f6d88a; font-size:.62em; font-weight:600; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; }
+html.christmas-extras #holiday-greeting svg { width:1.15em; height:1.15em; margin-right:.55em; color:#f6d88a; }
 
 /* Snow resting on the top row of cards, with a sprig of holly on the featured card. */
-html.theme-christmas .display-shell .dashboard-grid>.feature-card,
-html.theme-christmas .display-shell .dashboard-grid>.agenda,
-html.theme-christmas .display-shell .dashboard-grid>.weather { position:relative; overflow:visible; }
-html.theme-christmas .display-shell .feature-card:before { display:none; }
-html.theme-christmas .display-shell .dashboard-grid>.feature-card:after,
-html.theme-christmas .display-shell .dashboard-grid>.agenda:after,
-html.theme-christmas .display-shell .dashboard-grid>.weather:after {
+html.christmas-extras .display-shell .dashboard-grid>.feature-card,
+html.christmas-extras .display-shell .dashboard-grid>.agenda,
+html.christmas-extras .display-shell .dashboard-grid>.weather { position:relative; overflow:visible; }
+html.christmas-extras .display-shell .feature-card:before { display:none; }
+html.christmas-extras .display-shell .dashboard-grid>.feature-card:after,
+html.christmas-extras .display-shell .dashboard-grid>.agenda:after,
+html.christmas-extras .display-shell .dashboard-grid>.weather:after {
   /* Drifts of different sizes rise above the card, a band of snow covers its top edge and a few drops hang over. */
   content:""; position:absolute; z-index:2; top:-.7rem; left:-1px; right:-1px; height:1.6rem; pointer-events:none;
   border-radius:1rem 1rem 0 0;
@@ -68,7 +68,7 @@ html.theme-christmas .display-shell .dashboard-grid>.weather:after {
     radial-gradient(circle at 50% 0,#e9f1f7 0,#e9f1f7 .26rem,transparent .3rem) 1.3rem 1.15rem/6.7rem .4rem repeat-x,
     radial-gradient(circle at 50% 0,#e9f1f7 0,#e9f1f7 .18rem,transparent .22rem) 4.6rem 1.15rem/9.1rem .3rem repeat-x;
 }
-html.theme-christmas .display-shell .dashboard-grid>.feature-card:after {
+html.christmas-extras .display-shell .dashboard-grid>.feature-card:after {
   top:-1.55rem; height:2.45rem; border-radius:0;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'%3E%3Cpath fill='%232e7d4a' d='M30 22C24 12 14 10 4 14c5 2 6 6 4 9 4-1 7 1 8 5 2-4 6-5 10-4-2-1-2-3 4-2z'/%3E%3Cpath fill='%233d9a5c' d='M34 22c6-10 16-12 26-8-5 2-6 6-4 9-4-1-7 1-8 5-2-4-6-5-10-4 2-1 2-3-4-2z'/%3E%3Ccircle cx='28' cy='22' r='4.2' fill='%23d62839'/%3E%3Ccircle cx='36' cy='21' r='4.2' fill='%23e63946'/%3E%3Ccircle cx='32' cy='27' r='4.2' fill='%23c1121f'/%3E%3Ccircle cx='27' cy='20.6' r='1.2' fill='%23ffffff99'/%3E%3Ccircle cx='35' cy='19.6' r='1.2' fill='%23ffffff99'/%3E%3C/svg%3E") .2rem -.25rem/5.4rem 3.4rem no-repeat,
@@ -79,7 +79,7 @@ html.theme-christmas .display-shell .dashboard-grid>.feature-card:after {
     radial-gradient(circle at 50% 0,#e9f1f7 0,#e9f1f7 .26rem,transparent .3rem) 1.3rem 2rem/6.7rem .4rem repeat-x,
     radial-gradient(circle at 50% 0,#e9f1f7 0,#e9f1f7 .18rem,transparent .22rem) 4.6rem 2rem/9.1rem .3rem repeat-x;
 }
-html.theme-christmas .display-shell #dashboard { padding-top:.9rem; }
+html.christmas-extras .display-shell #dashboard { padding-top:.9rem; }
 
 html.theme-christmas .display-shell .display-timebar .header-date,
 html.theme-christmas .display-shell .display-timebar #clock { color:#fbf5ea; }
@@ -156,3 +156,34 @@ html.theme-christmas .display-shell #special-view:not(.alert-mode):not(.teaser-m
 html.theme-christmas .display-shell #special-view:not(.alert-mode):not(.teaser-mode) .eyebrow { color:#f6d88a; }
 html.theme-christmas .display-shell .display-footer button,
 html.theme-christmas .display-shell .display-footer a { color:#dbe6d6; border-color:#ffffff22; }
+
+/* ---------- More Christmas extras (html.christmas-extras) ---------- */
+/* Light snowfall behind the cards, seen in the gaps and around the header. */
+#holiday-snow { display:none; }
+html.christmas-extras .display-shell { position:relative; }
+html.christmas-extras .display-shell>* { position:relative; z-index:1; }
+html.christmas-extras #holiday-snow { display:block; position:absolute; z-index:0; top:0; left:0; right:0; bottom:0; overflow:hidden; pointer-events:none; }
+html.christmas-extras #holiday-snow span {
+  position:absolute; top:-1rem; border-radius:50%; background:#ffffffcc; box-shadow:0 0 .35rem #ffffff66;
+  -webkit-animation:holiday-fall 18s linear infinite; animation:holiday-fall 18s linear infinite;
+}
+@-webkit-keyframes holiday-fall { from { -webkit-transform:translate3d(0,-1rem,0); } to { -webkit-transform:translate3d(3rem,105vh,0); } }
+@keyframes holiday-fall { from { transform:translate3d(0,-1rem,0); } to { transform:translate3d(3rem,105vh,0); } }
+html.christmas-extras.teaser-on #holiday-snow, html.christmas-extras.maintenance-on #holiday-snow { display:none; }
+@media (prefers-reduced-motion:reduce) { html.christmas-extras #holiday-snow { display:none; } }
+
+/* Candy-cane trim along the top of the lower panels. */
+html.christmas-extras .display-shell .support-strip>.deadlines { background:repeating-linear-gradient(135deg,#d62839 0,#d62839 .45rem,#fbf5ea .45rem,#fbf5ea .9rem) 0 0/100% .28rem no-repeat,#0a2216; }
+html.christmas-extras .display-shell .support-strip>.community-board { background:repeating-linear-gradient(135deg,#d62839 0,#d62839 .45rem,#fbf5ea .45rem,#fbf5ea .9rem) 0 0/100% .28rem no-repeat,linear-gradient(115deg,#1d4a35,#173d2c); }
+html.christmas-extras .display-shell #dashboard>.buses { background:repeating-linear-gradient(135deg,#d62839 0,#d62839 .45rem,#fbf5ea .45rem,#fbf5ea .9rem) 0 0/100% .28rem no-repeat,linear-gradient(115deg,#0f2e20,#143728); }
+
+/* A Santa hat perched on the date. */
+html.christmas-extras .display-shell #date { position:relative; }
+html.christmas-extras .display-shell #date:before {
+  content:""; position:absolute; left:-.9rem; top:-.95rem; width:2.9rem; height:2.4rem; pointer-events:none;
+  -webkit-transform:rotate(-20deg); transform:rotate(-20deg);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 40'%3E%3Cpath fill='%23d62839' d='M6 30C8 16 18 6 30 6c8 0 12 6 12 12l-4 2c-1-4-4-6-7-5-6 2-8 9-9 15z'/%3E%3Crect x='3' y='27' width='26' height='8' rx='4' fill='%23f7fbff'/%3E%3Ccircle cx='40' cy='22' r='5' fill='%23f7fbff'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
+}
+
+/* Staff Preview tab: make it obvious this is not what the screens show. */
+html.board-preview #connection:before { content:"PREVIEW · not on screens yet · "; color:#f6d88a; font-weight:700; letter-spacing:.04em; }

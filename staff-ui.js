@@ -4,6 +4,9 @@ const navigation = [...document.querySelectorAll('[data-section]')];
 function showSection(key) {
   for (const button of navigation) button.setAttribute('aria-pressed', String(button.dataset.section === key));
   for (const section of document.querySelectorAll('.staff-workspace')) section.hidden = section.id !== `workspace-${key}`;
+  // The preview loads only when its tab is opened, so the editor stays light.
+  const frame = document.querySelector('#preview-iframe');
+  if (key === 'preview' && frame && !frame.getAttribute('src')) frame.src = 'tv.html?preview=1';
 }
 for (const button of navigation) button.addEventListener('click', () => showSection(button.dataset.section));
 const names = { event: 'an event', deadline: 'a deadline', notice: 'a notice' };
@@ -74,3 +77,5 @@ editor.addEventListener('click', event => {
     event.preventDefault(); event.stopImmediatePropagation();
   }
 }, true);
+
+document.querySelector('#preview-reload')?.addEventListener('click', () => { const frame = document.querySelector('#preview-iframe'); frame.src = 'tv.html?preview=1&t=' + Date.now(); });
