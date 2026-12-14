@@ -170,3 +170,58 @@ body { background:#003255; color:#f4f7fa; }
 .display-shell #special-view .eyebrow { font-size:.85rem; }
 .display-shell #special-view .special-copy { font-size:1.75rem; }
 .display-shell #special-view .special-meta { font-size:1.4rem; }
+
+/* Bigger posters. A picture now fills the full height of its card, with the text beside or above it,
+   and the top row is taller. Event descriptions and audience tags give way to the poster, which
+   usually carries the same details. Absolute positioning keeps this working in older TV browsers. */
+.display-shell .dashboard-grid>.feature-card,
+.display-shell .dashboard-grid>.agenda,
+.display-shell .dashboard-grid>.weather { min-height:30rem; }
+.display-shell .dashboard-grid>.feature-card { width:46%; }
+.display-shell .dashboard-grid>.agenda { width:25.6%; }
+.display-shell .dashboard-grid>.weather { width:26%; }
+.display-shell .feature-card.has-image { position:relative; }
+.display-shell .feature-card.has-image #feature-image { position:absolute; top:1.1rem; bottom:1.1rem; left:1.1rem; width:52%; margin:0; }
+.display-shell .feature-card.has-image .feature-image { width:100%; height:100%; background:transparent; border-radius:.5rem; object-fit:contain; object-position:center; }
+.display-shell .feature-card.has-image .feature-top,
+.display-shell .feature-card.has-image .feature-content,
+.display-shell .feature-card.has-image .feature-bottom { margin-left:56%; }
+.display-shell .feature-card.has-image .outline-label { display:none; }
+.display-shell .feature-card.has-image .feature-content { padding:1rem 0; }
+.display-shell .feature-card.has-image .feature-content h2 { font-size:2.05rem; line-height:1.1; }
+.display-shell .feature-card.has-image .feature-content>p { font-size:.95rem; line-height:1.45; max-height:10.4em; overflow:hidden; }
+.display-shell .feature-card.has-image .feature-bottom strong { display:block; margin-top:.2rem; }
+.display-shell .feature-card.image-only #feature-image { left:1.1rem; right:1.1rem; width:auto; }
+.display-shell .feature-card.image-only .feature-top,
+.display-shell .feature-card.image-only .feature-content,
+.display-shell .feature-card.image-only .feature-bottom { display:none; }
+.display-shell .agenda { position:relative; }
+.display-shell .event-slide.has-image .event-meta { margin-bottom:.35rem; }
+.display-shell .event-slide.has-image h3 { font-size:1.4rem; }
+.display-shell .event-slide.has-image .event-location { margin-top:.25rem; }
+.display-shell .event-slide.has-image .event-description,
+.display-shell .event-slide.has-image .small-tag { display:none; }
+.display-shell .event-slide.has-image .event-image { height:17.5rem; margin-top:.7rem; background:transparent; border:0; }
+/* Supporting rows give back a little height to the posters. */
+.display-shell .display-timebar { height:3.4rem; padding-bottom:.5rem; }
+.display-shell .display-timebar .header-date { font-size:1.6rem; }
+.display-shell .display-timebar #clock { font-size:2.3rem; }
+.display-shell .support-strip>.deadlines,.display-shell .support-strip>.community-board { padding-top:.55rem; padding-bottom:.55rem; }
+.display-shell #dashboard>.buses { padding:.7rem 1.1rem .55rem; }
+.display-shell .bus-heading { margin-bottom:.5rem; }
+.display-shell .bus-location h3 { margin-bottom:.45rem; }
+.display-shell .bus-direction h4 { margin-bottom:.25rem; }
+.display-shell .bus-status { margin-top:.45rem; padding-top:.35rem; }
+.display-shell .display-footer { margin-top:.4rem; }
+
+/* Nothing featured: the featured card is removed and upcoming events take its place,
+   with the poster beside the text instead of under it. */
+.display-shell .dashboard-grid.no-feature>.agenda { width:60%; }
+.display-shell .dashboard-grid.no-feature>.weather { width:38.8%; }
+.display-shell .no-feature .event-slide.has-image { position:relative; min-height:23rem; }
+.display-shell .no-feature .event-slide.has-image .event-text { margin-right:50%; }
+.display-shell .no-feature .event-slide.has-image h3 { font-size:2.1rem; }
+.display-shell .no-feature .event-slide.has-image .event-description,
+.display-shell .no-feature .event-slide.has-image .small-tag { display:block; }
+.display-shell .no-feature .event-slide.has-image .event-description { max-height:10.5em; overflow:hidden; }
+.display-shell .no-feature .event-slide.has-image .event-image { position:absolute; top:0; right:0; width:47%; height:100%; margin:0; }

@@ -75,11 +75,15 @@
   function paintEvents() {
     var p=pages.length?pages[slide%pages.length]:null,e=p&&p.event;
     el('events').innerHTML=p?'<article class="event-slide'+(picture(e,'')?' has-image':'')+'"><div class="event-text"><div class="event-meta">'+esc([dateLabel(e.date),timeLabel(e.time)].filter(Boolean).join(' · '))+'</div><h3>'+esc(e.title)+'</h3><p class="event-location">'+esc(e.location)+'</p><p class="event-description">'+esc(p.description)+'</p><span class="small-tag">'+esc(e.audience)+'</span></div>'+picture(e,'event-image')+'</article>':'<p class="empty-state">No upcoming events.</p>';
-    text('event-position',p?(p.index+1)+' / '+upcoming(state.events).length+(p.total>1?' · Details '+(p.page+1)+' / '+p.total:''):'');
+    text('event-position',p?(p.index+1)+' / '+upcoming(state.events).filter(function(e){return !isFeatured(e,currentFeature());}).length+(p.total>1?' · Details '+(p.page+1)+' / '+p.total:''):'');
     el('event-position').hidden=pages.length<2;
   }
+  var featureFields=['title','date','time','location','audience','description','image','imageAlt'];
+  // Same match as event-feature.js: the featured record is a copy of the event's fields.
+  function isFeatured(event,feature) { return !!feature&&featureFields.every(function(key){return (event[key]||'')===(feature[key]||'');}); }
+  function currentFeature() { return current(state.feature)&&content(state.feature)?state.feature:null; }
   function render() {
-    var feature=current(state.feature)&&content(state.feature)?state.feature:null;
+    var feature=currentFeature();
     text('feature-title',feature?(feature.title||''):'No featured event');
     var description=feature&&feature.description||'';
     text('feature-description',description.length>280?description.substring(0,277)+'…':description);
@@ -87,7 +91,11 @@
     document.querySelector('.feature-bottom').hidden=!feature||(!feature.date&&!feature.time&&!feature.location);
     var markup=picture(feature,'feature-image');el('feature-image').innerHTML=markup;el('feature-image').hidden=!markup;
     var card=document.querySelector('.feature-card');card.className='feature-card'+(markup?' has-image':'')+(markup&& !feature.title&&!feature.description?' image-only':'');
-    var nextPages=eventPages(upcoming(state.events));if(JSON.stringify(nextPages)!==JSON.stringify(pages)){pages=nextPages;slide=0;}paintEvents();
+    // With nothing featured the card is removed and the other panels widen to fill the row.
+    card.hidden=!feature;document.querySelector('.dashboard-grid').className='dashboard-grid'+(feature?'':' no-feature');
+    // The featured event has its own card, so it is left out of the rotating list.
+    var listed=upcoming(state.events).filter(function(e){return !isFeatured(e,feature);});
+    var nextPages=eventPages(listed);if(JSON.stringify(nextPages)!==JSON.stringify(pages)){pages=nextPages;slide=0;}paintEvents();
     el('deadlines').innerHTML=upcoming(state.deadlines).map(function(item){return '<div class="deadline-row">'+deadlineBadge(item.date)+picture(item,'deadline-image')+'<div class="deadline-copy"><h3>'+esc(item.title)+'</h3><p>'+esc(item.description||'')+'</p></div></div>';}).join('')||'<p class="empty-state">No upcoming deadlines.</p>';
     window.BISWCommunity.update(state.notices,today(),fitDisplay);
     var notices=upcoming(state.notices.filter(function(item){return !window.BISWCommunity.kind(item);}));el('notice-board').hidden=!notices.length;
