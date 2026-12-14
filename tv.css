@@ -213,3 +213,15 @@ body { background:#003255; color:#f4f7fa; }
 .display-shell .bus-direction h4 { margin-bottom:.25rem; }
 .display-shell .bus-status { margin-top:.45rem; padding-top:.35rem; }
 .display-shell .display-footer { margin-top:.4rem; }
+
+/* Nothing featured: the featured card is removed and upcoming events take its place,
+   with the poster beside the text instead of under it. */
+.display-shell .dashboard-grid.no-feature>.agenda { width:60%; }
+.display-shell .dashboard-grid.no-feature>.weather { width:38.8%; }
+.display-shell .no-feature .event-slide.has-image { position:relative; min-height:23rem; }
+.display-shell .no-feature .event-slide.has-image .event-text { margin-right:50%; }
+.display-shell .no-feature .event-slide.has-image h3 { font-size:2.1rem; }
+.display-shell .no-feature .event-slide.has-image .event-description,
+.display-shell .no-feature .event-slide.has-image .small-tag { display:block; }
+.display-shell .no-feature .event-slide.has-image .event-description { max-height:10.5em; overflow:hidden; }
+.display-shell .no-feature .event-slide.has-image .event-image { position:absolute; top:0; right:0; width:47%; height:100%; margin:0; }

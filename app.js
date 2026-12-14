@@ -67,7 +67,9 @@ export async function start(config) {
   function endListeners(){stops.forEach(stop=>stop());stops=[];health.clear();}
   function clock(){const now=new Date();$('#date').textContent=now.toLocaleDateString('en-US',{timeZone:'America/New_York',weekday:'long',month:'long',day:'numeric'});$('#clock').textContent=now.toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'});}
   function renderDisplay(){
-    const events=upcoming(state.events), deadlines=upcoming(state.deadlines);
+    const feature=hasContent(state.feature)&&isCurrent(state.feature)?state.feature:null;
+    // The featured event has its own card, so it is left out of the rotating list.
+    const events=upcoming(state.events).filter(e=>!isFeatured(e,feature)), deadlines=upcoming(state.deadlines);
     const view=activeView(state.display,state.feature,state.alert);
     carousel.update(events,view==='dashboard');
     $('.agenda-note').textContent='Times shown in Washington, DC time.';
@@ -76,7 +78,8 @@ export async function start(config) {
     const notices=upcoming(state.notices.filter(item=>!window.BISWCommunity.kind(item)));
     $('#notice-board').hidden=!notices.length;
     $('#notices').innerHTML=notices.map(e=>`<article class="notice">${imageMarkup(e,'notice-image')}<div>${e.title?`<h3>${esc(e.title)}</h3>`:''}${e.description?`<p>${esc(e.description)}</p>`:''}</div></article>`).join('');
-    const feature=hasContent(state.feature)&&isCurrent(state.feature)?state.feature:null;
+    // With nothing featured the card is removed and the other panels widen to fill the row.
+    $('.feature-card').hidden=!feature;$('.dashboard-grid').classList.toggle('no-feature',!feature);
     $('#feature-title').textContent=feature?(feature.title||''):'No featured event';
     $('#feature-title').hidden=!!feature&&!feature.title;
     $('#feature-description').textContent=feature?.description||'';
