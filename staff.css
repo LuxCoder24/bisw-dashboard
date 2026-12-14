@@ -66,3 +66,12 @@ body[data-page=admin]{font-size:16px}
 
 .community-list-heading{margin-top:32px!important;padding-top:24px;border-top:1px solid var(--line)}
 #workspace-community .admin-item-copy p{white-space:normal;overflow-wrap:anywhere}
+
+/* "On screen now" banner at the top of Screen display */
+#workspace-screen .screen-now{margin:16px 0 20px;padding:20px 24px;border-left:6px solid var(--accent)}
+#workspace-screen .screen-now .eyebrow{margin-bottom:6px}
+#workspace-screen .screen-now-mode{font-size:30px;font-weight:700;line-height:1.2}
+#workspace-screen .screen-now-detail{color:var(--muted);margin-top:6px}
+#workspace-screen .screen-now[data-mode=maintenance]{border-left-color:#f5b84d;background:#3b2f12}
+#workspace-screen .screen-now[data-mode=maintenance] .eyebrow{color:#f5b84d}
+#workspace-screen .screen-now[data-mode=alert]{border-left-color:#f08a7e}
