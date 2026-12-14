@@ -119,6 +119,7 @@ export async function start(config) {
     renderScreenNow(view);
     const locked=view==='maintenance'&&!owner;
     document.querySelectorAll('[data-view]').forEach(b=>{b.setAttribute('aria-pressed',String(b.dataset.view===view));if(b.dataset.view==='maintenance'||b.dataset.view==='teaser')b.hidden=!owner;b.disabled=locked;});
+    $('#teaser-release-field').hidden=!owner;fillTeaserRelease();
     $('#maintenance-help').hidden=!owner;$('#maintenance-locked').hidden=!locked;
   }
   // Community records use the existing staff-only public notice collection. A stable ID
@@ -181,6 +182,20 @@ export async function start(config) {
         if(await write(remove,()=>deleteDoc(doc(db,'notices',id)),'Community item removed.')&&communityEditing[type]===id)reset(type);
       }
     });
+  }
+  // Winter teaser release time, entered as Washington, DC wall-clock time whatever the computer's own time zone.
+  function dcParts(ms){const p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date(ms)).forEach(x=>{p[x.type]=x.value;});return p;}
+  function dcInputValue(ms){const p=dcParts(ms);return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;}
+  function dcInputToMs(value){
+    const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value||'');if(!m)return NaN;
+    const wall=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]);let guess=wall;
+    for(let i=0;i<3;i++){const p=dcParts(guess);guess+=wall-Date.UTC(+p.year,p.month-1,+p.day,+p.hour,+p.minute);}
+    return guess;
+  }
+  function fillTeaserRelease(){
+    const input=$('#teaser-release');if(!input||input.dataset.touched==='true')return;
+    const d=state.display,running=d&&d.view==='teaser'&&d.expiresAt>Date.now();
+    input.value=running?dcInputValue(d.expiresAt):'';input.min=dcInputValue(Date.now());
   }
   // Top of Screen display: what every connected screen is showing right now, and until when.
   function renderScreenNow(view){
@@ -274,15 +289,18 @@ export async function start(config) {
       const form=$(`#${key}-form`);form.addEventListener('input',()=>{form.dataset.dirty='true';});
       form.addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(form),item={};for(const prop of key==='feature'?['title','description','date','location']:['title','description','detail']){const value=String(f.get(`${key}-${prop}`)||'').trim();if(value)item[prop]=value;}if(await write(form.querySelector('[type=submit]'),()=>setDoc(doc(db,'settings',key),contentToSave(form,item))))form.dataset.dirty='false';});
     }
+    $('#teaser-release').addEventListener('input',e=>{e.target.dataset.touched='true';});
     document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',async()=>{
       const view=button.dataset.view;
       if(view==='event'&&(!hasContent(state.feature)||!isCurrent(state.feature))){status('Save a featured event first. Leave its date blank, or use a current or future date.');return;}
       if(view==='alert'&&!hasContent(state.alert)){status('Save an announcement first.');return;}
       if((view==='maintenance'||activeView(state.display,state.feature,state.alert)==='maintenance')&&!owner){status('Only the site owner can change the screen while maintenance mode is on.');return;}
       if(view==='teaser'&&!owner){status('Only the site owner can show the winter teaser.');return;}
-      if(view==='teaser'&&!confirm('Show the winter teaser on every screen? Its countdown runs until the time you picked above, then screens return to the everyday dashboard.'))return;
+      const release=dcInputToMs($('#teaser-release').value);
+      if(view==='teaser'&&!(release>Date.now()+60000)){status('Pick a release date and time in the future for the winter teaser first.');$('#teaser-release').focus();return;}
+      if(view==='teaser'&&!confirm(`Show the winter teaser on every screen? It counts down to ${new Date(release).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} (Washington, DC time), then every screen switches to the everyday dashboard.`))return;
       if(view==='maintenance'&&!confirm('Show the under-maintenance page on every screen? The dashboard is hidden until you choose “Show everyday dashboard” or the time runs out.'))return;
-      const expiresAt=view==='dashboard'?0:Date.now()+Number($('#takeover-hours').value)*3600000;
+      const expiresAt=view==='dashboard'?0:view==='teaser'?release:Date.now()+Number($('#takeover-hours').value)*3600000;
       await write(button,()=>setDoc(doc(db,'settings','display'),{view,expiresAt}),'Display view updated.');
     }));
   }
