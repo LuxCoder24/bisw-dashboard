@@ -74,4 +74,5 @@ body[data-page=admin]{font-size:16px}
 #workspace-screen .screen-now-detail{color:var(--muted);margin-top:6px}
 #workspace-screen .screen-now[data-mode=maintenance]{border-left-color:#f5b84d;background:#3b2f12}
 #workspace-screen .screen-now[data-mode=maintenance] .eyebrow{color:#f5b84d}
+#workspace-screen .screen-now[data-mode=teaser]{border-left-color:#bfe9ff;background:#0c4a74}
 #workspace-screen .screen-now[data-mode=alert]{border-left-color:#f08a7e}

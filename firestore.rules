@@ -46,10 +46,10 @@ service cloud.firestore {
     function displayValid(d) {
       return d.keys().hasAll(['view','expiresAt'])
         && d.keys().hasOnly(['view','expiresAt'])
-        && d.view in ['dashboard','event','alert','maintenance']
+        && d.view in ['dashboard','event','alert','maintenance','teaser']
         && d.expiresAt is int && d.expiresAt >= 0;
     }
-    // Maintenance mode belongs to the site owner: the staff record with owner == true,
+    // Maintenance mode and the winter teaser belong to the site owner: the staff record with owner == true,
     // which only the project owner can set in the Firebase console.
     function owner() {
       return staff() && get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.get('owner', false) == true;
@@ -85,13 +85,13 @@ service cloud.firestore {
         (id == 'feature' && featureValid(request.resource.data)) ||
         (id == 'alert' && alertValid(request.resource.data)) ||
         (id == 'display' && displayValid(request.resource.data)
-          && (owner() || request.resource.data.view != 'maintenance'))
+          && (owner() || !(request.resource.data.view in ['maintenance','teaser'])))
       );
       allow update: if staff() && (
         (id == 'feature' && featureValid(request.resource.data)) ||
         (id == 'alert' && alertValid(request.resource.data)) ||
         (id == 'display' && displayValid(request.resource.data) && (owner() ||
-          (request.resource.data.view != 'maintenance' && !maintenanceOn(resource.data))))
+          (!(request.resource.data.view in ['maintenance','teaser']) && !maintenanceOn(resource.data))))
       );
       allow delete: if staff() && id in ['feature','alert','display']
         && (id != 'display' || owner() || !maintenanceOn(resource.data));
