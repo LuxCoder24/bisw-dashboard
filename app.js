@@ -1,9 +1,10 @@
 import './community.js?v=20261103-2';
+import './maintenance.js?v=20261214-1';
 import { featuredEvent, isFeatured } from './event-feature.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getAuth, setPersistence, browserSessionPersistence, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import { getFirestore, collection, doc, onSnapshot, setDoc, deleteDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
-import { esc, dcDate, dateLabel, timeLabel, upcoming, activeView, hasContent, isCurrent, contentOrder } from './helpers.js?v=20261020-2';
+import { esc, dcDate, dateLabel, timeLabel, upcoming, activeView, hasContent, isCurrent, contentOrder } from './helpers.js?v=20261214-1';
 import { attachImageEditor, imageMarkup } from './images.js';
 import { createEventCarousel } from './event-carousel.js';
 
@@ -92,6 +93,7 @@ export async function start(config) {
     const featurePicture=picture.querySelector('img');if(featurePicture)featurePicture.alt=feature.imageAlt||feature.title||'Featured event picture';
     picture.hidden=!markup;$('.feature-card').classList.toggle('has-image',!!markup);
     $('.feature-card').classList.toggle('image-only',!!markup&&!feature?.title&&!feature?.description);
+    if(window.BISWMaintenance.apply(state.display))return;
     $('#dashboard').hidden=view!=='dashboard';$('#special-view').hidden=view==='dashboard';
     if(view!=='dashboard'){
       const x=view==='event'?state.feature:state.alert;
@@ -253,6 +255,7 @@ export async function start(config) {
       const view=button.dataset.view;
       if(view==='event'&&(!hasContent(state.feature)||!isCurrent(state.feature))){status('Save a featured event first. Leave its date blank, or use a current or future date.');return;}
       if(view==='alert'&&!hasContent(state.alert)){status('Save an announcement first.');return;}
+      if(view==='maintenance'&&!confirm('Show the under-maintenance page on every screen? The dashboard is hidden until you choose “Show everyday dashboard” or the time runs out.'))return;
       const expiresAt=view==='dashboard'?0:Date.now()+Number($('#takeover-hours').value)*3600000;
       await write(button,()=>setDoc(doc(db,'settings','display'),{view,expiresAt}),'Display view updated.');
     }));

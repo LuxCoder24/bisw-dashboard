@@ -13,6 +13,7 @@ export const contentOrder = (a,b) => ((a.date||'9999-12-31')+(a.time||'')).local
 export const upcoming = (items, today = dcDate()) => items.filter(x=>hasContent(x)&&isCurrent(x,today)).sort(contentOrder);
 export function activeView(display, feature, alert, now = Date.now()) {
   if (!display || display.expiresAt <= now) return 'dashboard';
+  if (display.view==='maintenance') return 'maintenance';
   if (display.view==='event' && hasContent(feature) && isCurrent(feature,dcDate(new Date(now)))) return 'event';
   if (display.view==='alert' && hasContent(alert)) return 'alert';
   return 'dashboard';

@@ -46,7 +46,7 @@ service cloud.firestore {
     function displayValid(d) {
       return d.keys().hasAll(['view','expiresAt'])
         && d.keys().hasOnly(['view','expiresAt'])
-        && d.view in ['dashboard','event','alert']
+        && d.view in ['dashboard','event','alert','maintenance']
         && d.expiresAt is int && d.expiresAt >= 0;
     }
     // A user may check their own approval; nobody may approve themselves.
