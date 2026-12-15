@@ -104,6 +104,8 @@
     var display=window.BISWPreview?null:state.display;
     var view=display&&display.expiresAt>Date.now()?display.view:'dashboard';
     if(view==='event'&&!feature)view='dashboard';if(view==='alert'&&!content(state.alert))view='dashboard';
+    // A view this code doesn't know (e.g. added after this page loaded) falls back to the everyday board instead of a blank card.
+    if(['dashboard','event','alert','maintenance','teaser'].indexOf(view)<0)view='dashboard';
     var special=view==='event'?feature:state.alert;
     if(window.BISWMaintenance&&window.BISWMaintenance.apply(display)){fitDisplay();return;}
     if(window.BISWTeaser&&window.BISWTeaser.apply(display)){fitDisplay();return;}
@@ -223,5 +225,19 @@ var symbols = {
   el('fullscreen').onclick=function(){var d=document.documentElement,fn=d.requestFullscreen||d.webkitRequestFullscreen;if(fn)try{fn.call(d);}catch(e){text('status','Use your TV browser’s full-screen option.');}};
   clock();render();paintTransit();refresh();weather();buses();
   setInterval(clock,1000);setInterval(function(){slide++;paintEvents();render();},12000);
+  // The TV never reloads on its own, so it would keep running old code after a deploy.
+  // Every 5 minutes, fetch tv.html fresh; if it changed (new ?v= versions), reload to pick up the new code.
+  var pageSource=null;
+  function checkForUpdate(){
+    var xhr=new XMLHttpRequest();
+    xhr.open('GET','tv.html?check='+Date.now(),true);xhr.timeout=15000;
+    xhr.onload=function(){
+      if(xhr.status!==200||xhr.responseText.indexOf('tv.js')<0)return;
+      if(pageSource===null){pageSource=xhr.responseText;return;}
+      if(xhr.responseText!==pageSource&&navigator.onLine!==false)window.location.reload();
+    };
+    try{xhr.send();}catch(e){}
+  }
+  checkForUpdate();setInterval(checkForUpdate,300000);
   setInterval(refresh,30000);setInterval(weather,900000);setInterval(buses,30000);setInterval(paintTransit,5000);
 }());
